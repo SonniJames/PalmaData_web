@@ -96,6 +96,16 @@ MODULOS = [
         ],
     },
     {
+        "id": "clima",
+        "nombre": "Clima",
+        "icono": "cloud",
+        "activo": True,
+        "submodulos": [
+            {"id": "tabla",    "nombre": "Tabla"},
+            {"id": "analisis", "nombre": "Análisis"},
+        ],
+    },
+    {
         "id": "supervision",
         "nombre": "Supervisión",
         "icono": "eye",
@@ -122,6 +132,7 @@ MODULOS = [
         "activo": True,
         "submodulos": [
             {"id": "archivos", "nombre": "Archivos de la app"},
+            {"id": "estacion", "nombre": "Estación meteorológica"},
         ],
     },
     {

@@ -25,4 +25,12 @@ export const API = {
     cuerpo.append('archivos', archivo, archivo.name);
     return pedir(`${BASE}/subir`, { method: 'POST', body: cuerpo });
   },
+
+  // Estación meteorológica: el .txt de WeatherLink
+  estacionResumen: () => pedir(`${BASE}/estacion/resumen`),
+  estacionSubir: (archivo) => {
+    const cuerpo = new FormData();
+    cuerpo.append('archivo', archivo, archivo.name);
+    return pedir(`${BASE}/estacion`, { method: 'POST', body: cuerpo });
+  },
 };

@@ -13,6 +13,7 @@ from fastapi import (APIRouter, Depends, File, HTTPException, Query, Request,
                      UploadFile)
 
 from ...core import security
+from . import estacion
 from . import repository as repo
 from .tablas import NO_SOPORTADAS, TABLAS, tabla_de_archivo
 
@@ -201,3 +202,123 @@ def get_historial(limite: int = Query(100, ge=1, le=1000), _=Depends(sesion)):
     return {"ok": True,
             "resumen": _fila(repo.resumen_historial()),
             "registros": [_fila(x) for x in repo.historial(limite)]}
+
+
+# ═══════════════════════════════════════════════════════════════════════════
+#  ESTACIÓN METEOROLÓGICA
+# ═══════════════════════════════════════════════════════════════════════════
+# El .txt que exporta WeatherLink no es un Excel de la app: tiene su propio
+# formato (ver estacion.py) y su propia pantalla, pero queda en la misma
+# bitácora (carga_archivos) con tabla = 'estacion_meteo'.
+
+EXT_ESTACION = (".txt", ".tsv", ".csv")
+
+
+def _miles(n) -> str:
+    return f"{int(n or 0):,}".replace(",", ".")
+
+
+@router.post("/estacion")
+async def post_estacion(archivo: UploadFile = File(...), usuario=Depends(sesion)):
+    """Carga un archivo de la estación. Lo repetido (misma fecha y hora) se salta."""
+    quien = usuario["usuario"]
+    nombre = archivo.filename or "(sin nombre)"
+    r = {"archivo": nombre, "estado": "error", "leidas": 0, "validas": 0,
+         "nuevas": 0, "repetidas": 0, "descartadas": 0, "desde": None,
+         "hasta": None, "ignoradas": [], "faltantes": [], "ejemplos": [],
+         "mensaje": ""}
+    contenido = b""
+    hash_archivo = ""
+
+    try:
+        contenido = await archivo.read()
+        if not contenido:
+            r["mensaje"] = "El archivo llegó vacío."
+            return {"ok": True, "resultado": r}
+        if len(contenido) > MAX_BYTES:
+            r["mensaje"] = (f"El archivo pesa {len(contenido) // 1024 // 1024} MB "
+                            f"y el límite son {MAX_BYTES // 1024 // 1024} MB.")
+            return {"ok": True, "resultado": r}
+        if not nombre.lower().endswith(EXT_ESTACION):
+            r["mensaje"] = ("Solo se acepta el archivo de texto (.txt) que exporta "
+                            "WeatherLink.")
+            return {"ok": True, "resultado": r}
+        if not estacion.tabla_existe():
+            r["mensaje"] = ("La tabla plantacion.estacion_meteo no existe en esta base: "
+                            "falta correr el script 56_clima_estacion_meteo.sql.")
+            return {"ok": True, "resultado": r}
+
+        hash_archivo = repo.huella(contenido)
+        previa = repo.carga_previa(hash_archivo)
+
+        try:
+            datos = estacion.leer(contenido)
+        except estacion.ArchivoInvalido as e:
+            r["mensaje"] = str(e)
+            repo.anotar(nombre, estacion.TABLA, hash_archivo, 0, 0, 0, [],
+                        "error", r["mensaje"], quien)
+            return {"ok": True, "resultado": r}
+
+        validas = len(datos["filas"])
+        nuevas = estacion.insertar(datos["columnas"], datos["filas"], nombre, quien)
+        r.update(estado="ok" if validas else "vacio",
+                 leidas=datos["leidas"], validas=validas, nuevas=nuevas,
+                 repetidas=validas - nuevas, descartadas=datos["descartadas"],
+                 desde=datos["desde"], hasta=datos["hasta"],
+                 ignoradas=datos["ignoradas"], faltantes=datos["faltantes"],
+                 ejemplos=datos["ejemplos"])
+
+        partes = []
+        if not validas:
+            partes.append("El archivo no tiene registros con fecha y hora válidas.")
+        if previa:
+            partes.append(f"Este archivo ya se había cargado el "
+                          f"{_limpiar(previa['cargado_at'])} por {previa['cargado_por']}.")
+        if r["repetidas"]:
+            partes.append(f"{_miles(r['repetidas'])} registro(s) ya estaban en la base "
+                          f"(misma fecha y hora) y no se volvieron a insertar.")
+        if datos["repetidas_archivo"]:
+            partes.append(f"{_miles(datos['repetidas_archivo'])} fila(s) venían repetidas "
+                          f"dentro del mismo archivo; se tomó la primera.")
+        if datos["descartadas"]:
+            partes.append(f"{_miles(datos['descartadas'])} fila(s) con fecha u hora que "
+                          f"no se entiende no se cargaron.")
+        if datos["celdas_raras"]:
+            partes.append(f"{_miles(datos['celdas_raras'])} celda(s) con un valor que no "
+                          f"se entiende quedaron vacías.")
+        if datos["ignoradas"]:
+            partes.append("Columnas del archivo que la tabla no tiene y no se cargaron: "
+                          + ", ".join(datos["ignoradas"]) + ".")
+        if datos["faltantes"]:
+            partes.append("El archivo no trae: " + ", ".join(datos["faltantes"])
+                          + " (quedan vacías).")
+        if datos["orden_fecha"] == "mdy":
+            partes.append("Las fechas venían como mes/día/año y así se leyeron.")
+        r["mensaje"] = " ".join(partes) or "Todo entró sin novedad."
+
+        repo.anotar(nombre, estacion.TABLA, hash_archivo, datos["leidas"], nuevas,
+                    r["repetidas"], datos["ignoradas"], "ok", r["mensaje"], quien)
+
+    except Exception as e:
+        detalle = str(e).split("\n")[0][:400]
+        r["estado"] = "error"
+        r["mensaje"] = detalle
+        try:
+            repo.anotar(nombre, estacion.TABLA, hash_archivo or repo.huella(contenido),
+                        r["leidas"], 0, 0, [], "error", detalle, quien)
+        except Exception:
+            pass
+
+    return {"ok": True, "resultado": r}
+
+
+@router.get("/estacion/resumen")
+def get_estacion_resumen(_=Depends(sesion)):
+    """Qué hay cargado de la estación y las últimas cargas."""
+    if not estacion.tabla_existe():
+        return {"ok": True, "existe": False, "resumen": None, "cargas": []}
+    res = estacion.resumen()
+    return {"ok": True, "existe": True,
+            "resumen": {"total": _fila(res["total"]),
+                        "meses": [_fila(m) for m in res["meses"]]},
+            "cargas": [_fila(c) for c in estacion.cargas_recientes(20)]}

@@ -84,6 +84,7 @@ MODULOS_BACKEND = [
     "asistencia",
     "sanidad",
     "mapas",
+    "clima",
     "produccion",
     "administracion",
     "recorridos",

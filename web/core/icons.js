@@ -35,6 +35,9 @@ export const ICONS = {
   // Marcador de mapa (Mapas): una gota con un punto, distinto del plano
   // plegado de Recorridos.
   pin:   '<path d="M12 21s-6.5-6-6.5-11.2a6.5 6.5 0 0 1 13 0C18.5 15 12 21 12 21Z"/><circle cx="12" cy="9.8" r="2.4"/>',
+  // Clima: dos nubes, una grande al frente y otra asomando detrás.
+  cloud: '<path d="M17.5 21H9a7 7 0 1 1 6.7-9h1.8a4.5 4.5 0 1 1 0 9Z"/>'
+       + '<path d="M22 10a3 3 0 0 0-3-3h-2.2a5.5 5.5 0 0 0-10.7.5"/>',
 };
 
 export function iconSvg(name){
