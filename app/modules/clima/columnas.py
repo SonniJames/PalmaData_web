@@ -20,7 +20,7 @@ COLUMNAS: list[dict] = [
     {"bd": "temp_exterior",               "archivo": "temp out",       "etiqueta": "Temp. exterior",                "unidad": "°C",     "tipo": "num"},
     {"bd": "temp_max",                    "archivo": "hi temp",        "etiqueta": "Temp. máxima",                  "unidad": "°C",     "tipo": "num"},
     {"bd": "temp_min",                    "archivo": "low temp",       "etiqueta": "Temp. mínima",                  "unidad": "°C",     "tipo": "num"},
-    {"bd": "humedad_exterior",            "archivo": "out hum",        "etiqueta": "Humedad relativa",              "unidad": "%",      "tipo": "num"},
+    {"bd": "humedad_exterior",            "archivo": "out hum",        "etiqueta": "Humedad exterior",              "unidad": "%",      "tipo": "num"},
     {"bd": "punto_rocio",                 "archivo": "dew pt.",        "etiqueta": "Punto de rocío",                "unidad": "°C",     "tipo": "num"},
     {"bd": "vel_viento",                  "archivo": "wind speed",     "etiqueta": "Vel. viento",                   "unidad": "m/s",    "tipo": "num"},
     {"bd": "dir_viento",                  "archivo": "wind dir",       "etiqueta": "Dir. viento",                   "unidad": "",       "tipo": "texto"},

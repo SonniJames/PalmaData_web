@@ -109,7 +109,7 @@ function pintar() {
         demanda de evaporación del ambiente. No es el balance hídrico del cultivo ni del
         suelo (para eso harían falta datos de suelo y del cultivo que no están en el
         archivo).`, w => gBalance(d, w))}
-      ${tarjetaGrafica('Humedad relativa', `Franja de la mínima a la máxima; línea, la
+      ${tarjetaGrafica('Humedad exterior', `Franja de la mínima a la máxima; línea, la
         media.`, w => gHumedad(d, w))}
       ${tarjetaGrafica('Radiación solar', `Energía que llega en un día (MJ/m²). Más energía,
         más fotosíntesis posible. Al pasar el mouse se ven las horas de sol aproximadas.`,
@@ -137,7 +137,7 @@ function pintar() {
     <h2 class="seccion">El día promedio <span>· hora a hora, en todo el rango</span></h2>
     <div class="grid3">
       ${tarjetaGrafica('Temperatura', '', w => gHora(d, w, 'temp', 'Temperatura', '°C', C.tempMedia, 1))}
-      ${tarjetaGrafica('Humedad relativa', '', w => gHora(d, w, 'hum', 'Humedad', '%', C.hum, 0))}
+      ${tarjetaGrafica('Humedad exterior', '', w => gHora(d, w, 'hum', 'Humedad exterior', '%', C.hum, 0))}
       ${tarjetaGrafica('DPV', '', w => gHora(d, w, 'dpv', 'DPV', 'kPa', C.dpv, 2))}
       ${tarjetaGrafica('Radiación solar', '', w => gHora(d, w, 'rad', 'Radiación', 'W/m²', C.rad, 0, 'area'))}
       ${tarjetaGrafica('Lluvia', 'Lluvia total a cada hora en el rango.',
@@ -203,7 +203,7 @@ function tarjetas(d) {
       <div class="kpi"><div class="l">Mínima del período</div>
         <div class="v">${num(x.temp_min?.valor)} °C</div>
         <div class="s">${cuando(x.temp_min)}</div></div>
-      <div class="kpi"><div class="l">Humedad relativa media</div>
+      <div class="kpi"><div class="l">Humedad exterior media</div>
         <div class="v">${num(t.hum_media)} %</div>
         <div class="s">Mínima ${num(x.hum_min?.valor, 0)} % · ${cuando(x.hum_min)}</div></div>
       <div class="kpi"><div class="l">DPV medio con sol</div>
@@ -394,7 +394,7 @@ function resumen(d) {
             <th class="num">Temp. media<span class="u">°C</span></th>
             <th class="num">Máx.<span class="u">°C</span></th>
             <th class="num">Mín.<span class="u">°C</span></th>
-            <th class="num">Humedad<span class="u">%</span></th>
+            <th class="num">Humedad exterior<span class="u">%</span></th>
             <th class="num">Lluvia<span class="u">mm</span></th>
             <th class="num">Días lluvia</th>
             <th class="num">ETo<span class="u">mm</span></th>

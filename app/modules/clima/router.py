@@ -245,7 +245,7 @@ COLUMNAS_RESUMEN = [
     ("temp_media", "Temp. media (°C)"), ("temp_max", "Temp. máxima (°C)"),
     ("temp_min", "Temp. mínima (°C)"), ("temp_max_media", "Promedio de máximas (°C)"),
     ("temp_min_media", "Promedio de mínimas (°C)"),
-    ("hum_media", "Humedad media (%)"), ("hum_min", "Humedad mínima (%)"),
+    ("hum_media", "Humedad exterior media (%)"), ("hum_min", "Humedad exterior mínima (%)"),
     ("lluvia", "Lluvia (mm)"), ("dias_lluvia", "Días con lluvia ≥ 1 mm"),
     ("lluvia_max_dia", "Lluvia máx. en un día (mm)"), ("int_max", "Intensidad máx. (mm/h)"),
     ("et", "Evapotranspiración de referencia ETo (mm)"), ("balance", "Lluvia − ETo (mm)"),
