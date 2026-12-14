@@ -62,6 +62,7 @@ MODULOS = [
         "submodulos": [
             {"id": "poli-revision",  "nombre": "Polinización · revisión"},
             {"id": "poli-descargas", "nombre": "Polinización · descargas"},
+            {"id": "censo-prod",     "nombre": "Censo producción"},
         ],
     },
     {

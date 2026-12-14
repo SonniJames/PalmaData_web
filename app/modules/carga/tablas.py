@@ -45,6 +45,11 @@ TABLAS: dict[str, dict] = {
     # Módulo Medidas vegetativas (formulario 40). La tabla ya trae su
     # restricción UNIQUE (id), así que no hace falta crearla.
     "medidas_vegetativas":            {"conflicto": "id"},
+
+    # Módulo Censo producción (formulario 45). La tabla ya trae su
+    # restricción UNIQUE (id) desde censo_produccion_1_base.sql, la misma
+    # que usa el POST /censo_produccion del server.py.
+    "censo_produccion":               {"conflicto": "id"},
 }
 
 # ═══════════════════════════════════════════════════════════════════════════

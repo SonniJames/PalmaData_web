@@ -388,3 +388,11 @@ def get_detalle_excel(fecha_desde: date | None = Query(None),
     return Response(content=contenido, media_type=XLSX,
                     headers={"Content-Disposition":
                              f'attachment; filename="{archivo}"'})
+
+
+# ============================================================
+#  CENSO PRODUCCIÓN · /api/produccion/censo-prod
+# ============================================================
+# Al final a propósito: router_censo importa los ayudantes de este archivo.
+from .router_censo import router_censo  # noqa: E402
+router.include_router(router_censo)
