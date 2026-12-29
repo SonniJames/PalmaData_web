@@ -101,8 +101,12 @@ function esqueleto(cont) {
       <div id="rPalmasAviso"></div>
       <p class="sub" style="margin:8px 0 0">La línea punteada clara es el límite de la
         plantación; los polígonos verdes son los lotes activos.
-        El recorrido se dibuja con los puntos que cayeron dentro de los lotes,
-        en orden de hora; el círculo marca el inicio y el cuadrado el final.
+        El recorrido se arma con los puntos que cayeron dentro de la plantación, en
+        orden de hora y limpios: sin saltos del GPS y con cada parada en una palma
+        vuelta un solo punto. Si el trabajador aparece en dos celulares el mismo día,
+        cada celular es un recorrido de otro color. Donde se perdió la señal y el
+        trabajador apareció lejos, la línea se corta en vez de trazar una recta.
+        El círculo marca el inicio y el cuadrado el final.
         Con el botón 🌴 se muestran u ocultan las palmas del área visible.</p>
     </div>
     <div class="card">
@@ -400,14 +404,19 @@ function pintar(fc) {
     const p = f.properties;
     const color = COLORES[i % COLORES.length];
     const linea = L.geoJSON(f, { style: { color, weight: 3.5, opacity: .9 } });
-    linea.bindPopup(`<strong>${esc(p.trabajador ?? '')}</strong><br>${esc(p.fecha)} ·
+    const celular = p.id_equipo ? `Celular ${p.id_equipo}` : '';
+    linea.bindPopup(`<strong>${esc(p.trabajador ?? '')}</strong>${celular ? ` · ${esc(celular)}` : ''}<br>${esc(p.fecha)} ·
       ${esc(p.horaini ?? '')}–${esc(p.horafin ?? '')}<br>${esc(p.labores ?? '—')}`);
     S.capaRuta.addLayer(linea);
 
-    // inicio y fin
-    const coords = f.geometry.coordinates;
-    if (coords && coords.length) {
-      const ini = coords[0], fin = coords[coords.length - 1];
+    // inicio y fin. La línea puede venir en tramos (MultiLineString) cuando
+    // se cortó por un salto o una pausa larga: inicio del primero, fin del último.
+    const g = f.geometry || {};
+    const tramos = g.type === 'MultiLineString' ? (g.coordinates || []).filter(t => t && t.length)
+                 : g.type === 'LineString' ? [g.coordinates || []] : [];
+    if (tramos.length && tramos[0].length) {
+      const ultimo = tramos[tramos.length - 1];
+      const ini = tramos[0][0], fin = ultimo[ultimo.length - 1];
       S.capaRuta.addLayer(L.circleMarker([ini[1], ini[0]], { radius: 6, color, fillColor: '#fff', fillOpacity: 1, weight: 3 })
         .bindTooltip(`Inicio ${esc(p.horaini ?? '')}`));
       S.capaRuta.addLayer(L.marker([fin[1], fin[0]], {
@@ -418,7 +427,8 @@ function pintar(fc) {
     tarjetas.push(`
       <div class="card" style="border-left:5px solid ${color}">
         <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:baseline">
-          <h3 style="margin:0">${esc(p.trabajador ?? `Trabajador ${p.trabajador_codigo}`)}</h3>
+          <h3 style="margin:0">${esc(p.trabajador ?? `Trabajador ${p.trabajador_codigo}`)}${celular
+            ? ` <span style="font-size:13px;font-weight:600;color:${color};margin-left:6px">· ${esc(celular)}</span>` : ''}</h3>
           <span class="sub" style="margin:0">Recorrido del ${esc(p.fecha)} · descargado el ${esc(p.fecha_actualizacion ?? '—')}</span>
         </div>
         <div class="rTarjetas">

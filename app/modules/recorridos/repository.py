@@ -51,20 +51,21 @@ def trabajadores(fecha=None, actualiza=None) -> list[dict]:
 def recorridos(trabajador: int, fecha=None, actualiza=None) -> list[dict]:
     """
     Los recorridos de UN trabajador en la fecha elegida, con geometría.
-    Por fecha del evento es normalmente uno; por fecha de actualización
-    pueden ser varios (varios días descargados el mismo día).
+    Es uno por día y por celular: por fecha del evento normalmente es uno
+    (dos si el trabajador apareció en dos celulares); por fecha de
+    actualización pueden ser varios (varios días descargados el mismo día).
     """
     return db.fetch_all("""
         SELECT v.id, v.unico, v.fecha, v.trabajador_codigo, v.trabajador,
                v.puntos, v.horaini, v.horafin, v.distancia_m,
                v.formulario_ids, v.labores, v.fertilizante_ids, v.fertilizantes,
                v.ultima_actualizacion, v.fecha_actualizacion, v.generado_at,
-               v.geojson
+               v.equipo, v.id_equipo, v.geojson
         FROM plantacion.v_recorridos_trabajador v
         WHERE v.trabajador_codigo = %s
           AND (%s::date IS NULL OR v.fecha = %s::date)
           AND (%s::date IS NULL OR v.fecha_actualizacion = %s::date)
-        ORDER BY v.fecha
+        ORDER BY v.fecha, v.id_equipo NULLS LAST, v.horaini
     """, (trabajador, fecha, fecha, actualiza, actualiza))
 
 
